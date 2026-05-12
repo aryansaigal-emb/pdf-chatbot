@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+chromadb
+pymupdf
+openai
+python-multipart
+httpx
+python-dotenv
+tiktoken
+supabase

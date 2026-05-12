@@ -1,0 +1,9 @@
+backend/.env
+backend/chroma_db/
+backend/uploaded_pdfs/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/_upload_test.pdf
+frontend/.env.local
+frontend/node_modules/
+frontend/.next/
