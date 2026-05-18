@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ExternalLink, FileX, Library } from "lucide-react";
 import { Category, Citation } from "@/types";
 import { categoryMeta } from "@/lib/categories";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -18,7 +20,7 @@ export function PDFViewer({ category, sources, onManageLibrary }: Props) {
     const params = new URLSearchParams({
       category: category || "",
       pdf_name: source.pdf_name,
-      page_number: String(source.page_number),
+      page_number: String(source.pdf_page_number ?? source.page_number),
       text: source.text_preview || source.chunk_text.slice(0, 180),
     });
     return `/api/pdf-page?${params.toString()}`;
@@ -27,7 +29,8 @@ export function PDFViewer({ category, sources, onManageLibrary }: Props) {
     const params = new URLSearchParams({
       category: category || "",
       pdf_name: source.pdf_name,
-      page_number: String(source.page_number),
+      page_number: String(source.pdf_page_number ?? source.page_number),
+      display_page_number: String(source.page_number),
       text: source.text_preview || source.chunk_text.slice(0, 180),
     });
     return `/api/pdf-highlight?${params.toString()}`;
@@ -42,15 +45,15 @@ export function PDFViewer({ category, sources, onManageLibrary }: Props) {
           </span>
           <h2 className="font-bold text-slate-100">Document preview</h2>
         </div>
-        <button onClick={onManageLibrary} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+        <Button onClick={onManageLibrary} variant="outline" size="sm">
           Manage library
-        </button>
+        </Button>
       </div>
-      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-5">
+      <div className="scrollbar-thin min-h-0 flex-1 overflow-auto p-5">
         {sources.length === 0 ? (
           <div className="grid h-full place-items-center text-center">
             <div>
-              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-slate-700 bg-slate-900">
+              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-lg border border-slate-700 bg-slate-900">
                 <FileX className="h-7 w-7 text-slate-400" />
               </div>
               <h3 className="text-lg font-bold text-slate-100">No PDF selected</h3>
@@ -60,10 +63,13 @@ export function PDFViewer({ category, sources, onManageLibrary }: Props) {
         ) : (
           <div className="grid animate-[fadeIn_.25s_ease-out] gap-4">
             {sources.slice(0, 1).map((source, index) => (
-              <article key={`${source.pdf_name}-${source.page_number}-${index}`} className={cn("rounded-lg border bg-slate-900/80 p-4 shadow-soft", meta?.border ?? "border-slate-700")}>
+              <article key={`${source.pdf_name}-${source.page_number}-${index}`} className={cn("rounded-lg border bg-slate-900 p-4 shadow-soft", meta?.border ?? "border-slate-700")}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={cn("rounded-full px-3 py-1 text-xs font-bold text-slate-950", meta?.bg ?? "bg-slate-300")}>{source.pdf_name}</span>
-                  <span className="rounded-full border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-300">Page {source.page_number}</span>
+                  <Badge className={cn(meta?.bg ?? "bg-slate-300", "text-slate-950")}>{source.pdf_name}</Badge>
+                  <Badge variant="outline" className="border-slate-700 text-slate-300">
+                    Page {source.page_number}
+                    {source.pdf_page_number && source.pdf_page_number !== source.page_number ? ` / PDF ${source.pdf_page_number}` : ""}
+                  </Badge>
                   {category && (
                     <a
                       href={highlightedPdfUrl(source)}
@@ -92,14 +98,14 @@ function HighlightedPageImage({ src, source }: { src: string; source: Citation }
 
   if (failed) {
     return (
-      <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100">
+      <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100 shadow-soft">
         Original PDF page unavailable for <span className="font-semibold">{source.pdf_name}</span>. Re-upload this PDF once through the app to enable page rendering and highlights for future answers.
       </div>
     );
   }
 
   return (
-    <div className="mb-4 max-h-[30rem] overflow-auto rounded-lg border border-slate-800 bg-white p-2 scrollbar-thin">
+    <div className="scrollbar-thin mb-4 max-h-[30rem] overflow-auto rounded-lg border border-slate-800 bg-white p-2">
       <img
         src={src}
         alt={`${source.pdf_name} page ${source.page_number} with highlighted citation`}

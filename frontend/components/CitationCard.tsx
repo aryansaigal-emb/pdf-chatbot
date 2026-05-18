@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText } from "lucide-react";
 import { Category, Citation } from "@/types";
 import { categoryMeta } from "@/lib/categories";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -36,14 +37,15 @@ export function CitationCard({ citation, category, onSelect }: Props) {
           <span className="block truncate text-sm font-semibold text-slate-100">{citation.pdf_name}</span>
           <span className="text-xs text-slate-400">{citation.text_preview}</span>
         </span>
-        <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold text-slate-950", meta.bg)}>
+        <Badge className={cn(meta.bg, "text-slate-950")}>
           Page {citation.page_number}
-        </span>
+          {citation.pdf_page_number && citation.pdf_page_number !== citation.page_number ? ` / PDF ${citation.pdf_page_number}` : ""}
+        </Badge>
       </div>
       {expanded && (
-        <p className="mt-3 max-h-32 overflow-auto rounded-md bg-slate-900 p-3 text-xs leading-5 text-slate-300 scrollbar-thin">
+        <div className="scrollbar-thin mt-3 max-h-32 overflow-auto rounded-md bg-slate-900 p-3 text-xs leading-5 text-slate-300">
           {citation.chunk_text}
-        </p>
+        </div>
       )}
     </button>
   );

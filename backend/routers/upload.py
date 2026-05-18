@@ -5,7 +5,7 @@ from models.schemas import CATEGORIES, UploadResponse
 from services.embeddings import embed_texts
 from services.pdf_parser import parse_pdf_path
 from services.pdf_storage import save_uploaded_pdf
-from services.vector_store import add_chunks
+from services.vector_store import add_chunks, delete_pdf
 
 router = APIRouter(prefix="/api", tags=["upload"])
 
@@ -30,5 +30,6 @@ async def upload_pdf(file: UploadFile = File(...), category: str = Form(...)):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Embedding request failed: {exc}") from exc
 
+    delete_pdf(category, pdf_name)
     indexed = add_chunks(category, pdf_name, chunks, embeddings)
     return UploadResponse(status="success", chunks_indexed=indexed, pdf_name=pdf_name)

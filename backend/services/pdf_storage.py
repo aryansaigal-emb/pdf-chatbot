@@ -85,7 +85,7 @@ def render_highlighted_page(category: str, pdf_name: str, page_number: int, high
         doc.close()
 
 
-def render_highlighted_pdf(category: str, pdf_name: str, page_number: int, highlight_text: str) -> bytes:
+def render_highlighted_pdf(category: str, pdf_name: str, page_number: int, highlight_text: str, display_page_number: int | None = None) -> bytes:
     pdf_path = pdf_path_for(category, pdf_name)
     if not pdf_path:
         raise FileNotFoundError("PDF file is not stored on the backend")
@@ -103,7 +103,10 @@ def render_highlighted_pdf(category: str, pdf_name: str, page_number: int, highl
             annot.set_colors(stroke=(1, 0.85, 0.1))
             annot.update(opacity=0.45)
 
-        label = f"Citation: {pdf_name}, Page {page_number}"
+        label_page = display_page_number or page_number
+        label = f"Citation: {pdf_name}, Page {label_page}"
+        if label_page != page_number:
+            label += f" (PDF page {page_number})"
         label_rect = fitz.Rect(36, 18, min(page.rect.width - 36, 430), 42)
         note = page.add_freetext_annot(
             label_rect,

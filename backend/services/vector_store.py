@@ -38,6 +38,7 @@ def add_chunks(category: str, pdf_name: str, chunks: list[TextChunk], embeddings
             {
                 "pdf_name": pdf_name,
                 "page_number": chunk.page_number,
+                "display_page_number": chunk.display_page_number or chunk.page_number,
                 "chunk_index": chunk.chunk_index,
                 "text_preview": chunk.text_preview,
             }

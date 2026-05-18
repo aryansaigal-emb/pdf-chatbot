@@ -20,9 +20,8 @@ export function CategoryDropdown({ value, onChange, compact }: Props) {
         value={value}
         onChange={(event) => onChange(event.target.value as Category)}
         className={cn(
-          "h-12 w-full appearance-none rounded-lg border bg-slate-950/80 pl-11 pr-10 text-sm font-semibold text-slate-100 outline-none transition",
-          meta ? meta.border : "border-slate-700",
-          "focus:ring-2 focus:ring-emerald-400/40"
+          "h-12 w-full appearance-none rounded-lg border bg-slate-950/80 pl-11 pr-10 text-sm font-semibold text-slate-100 outline-none transition focus:ring-2 focus:ring-emerald-400/40",
+          meta ? meta.border : "border-slate-700"
         )}
       >
         <option value="" disabled>

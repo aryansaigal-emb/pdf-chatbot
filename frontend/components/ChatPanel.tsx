@@ -1,9 +1,14 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { SendHorizonal } from "lucide-react";
+import { Bot, SendHorizonal, Sparkles } from "lucide-react";
 import { Message, Category, Citation } from "@/types";
 import { MessageBubble } from "@/components/MessageBubble";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { sendChat } from "@/lib/api";
 
 interface Props {
@@ -65,8 +70,13 @@ export function ChatPanel({ category, messages, setMessages, sessionId, setSessi
         {messages.length === 0 ? (
           <div className="grid h-full place-items-center text-center">
             <div>
-              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-slate-700 bg-slate-800/80 text-3xl">□</div>
-              <h2 className="text-lg font-bold text-slate-100">{category ? "Ask a question" : "Select a category"}</h2>
+              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-lg border border-slate-700 bg-slate-800/80">
+                <Bot className="h-7 w-7 text-emerald-300" />
+              </div>
+              <Badge className={category ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"}>
+                {category ? "Ready for questions" : "Waiting for category"}
+              </Badge>
+              <h2 className="mt-3 text-lg font-bold text-slate-100">{category ? "Ask a question" : "Select a category"}</h2>
               <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
                 {category ? "Ask about the indexed documents in this category." : "Choose an engineering library above to begin chatting with its documents."}
               </p>
@@ -79,10 +89,13 @@ export function ChatPanel({ category, messages, setMessages, sessionId, setSessi
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="flex gap-1 rounded-2xl rounded-bl-md bg-slate-800 px-4 py-3">
-                  <span className="typing-dot h-2 w-2 rounded-full bg-slate-300" />
-                  <span className="typing-dot h-2 w-2 rounded-full bg-slate-300" />
-                  <span className="typing-dot h-2 w-2 rounded-full bg-slate-300" />
+                <div className="grid w-full max-w-xl gap-2 rounded-lg border border-slate-800 bg-slate-900 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                    Reading sources
+                  </div>
+                  <Skeleton className="h-3 w-5/6 bg-slate-800" />
+                  <Skeleton className="h-3 w-2/3 bg-slate-800" />
                 </div>
               </div>
             )}
@@ -91,8 +104,8 @@ export function ChatPanel({ category, messages, setMessages, sessionId, setSessi
         )}
       </div>
       <form onSubmit={submit} className="border-t border-slate-800 p-4">
-        <div className="flex items-end gap-3 rounded-2xl border border-slate-700 bg-slate-950/80 p-2 transition focus-within:border-emerald-400">
-          <textarea
+        <div className="flex items-end gap-3 rounded-lg border border-slate-700 bg-slate-950/80 p-2 transition focus-within:border-emerald-400">
+          <Textarea
             value={input}
             disabled={!category || loading}
             onChange={(event) => setInput(event.target.value)}
@@ -103,18 +116,24 @@ export function ChatPanel({ category, messages, setMessages, sessionId, setSessi
               }
             }}
             placeholder={category ? "Ask about your engineering documents..." : "Pick a category first..."}
-            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-3 text-sm text-slate-100 outline-none placeholder:text-slate-500"
+            className="max-h-36 min-h-11 flex-1 border-0 bg-transparent px-2 py-3 focus:border-0 focus:ring-0"
           />
-          <button
-            type="submit"
-            disabled={!category || loading || !input.trim()}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-500 text-slate-950 transition hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500"
-            title="Send"
-          >
-            <SendHorizonal className="h-5 w-5" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger render={<span />}>
+              <Button type="submit" size="icon" disabled={!category || loading || !input.trim()} aria-label="Send message" className="shrink-0">
+                <SendHorizonal className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Send message</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Press Enter to send, Shift+Enter for newline.</p>
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <kbd className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">Enter</kbd> to send <span className="text-slate-700">/</span>{" "}
+          <kbd className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">Shift</kbd> +{" "}
+          <kbd className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">Enter</kbd> for newline.
+        </p>
       </form>
     </section>
   );

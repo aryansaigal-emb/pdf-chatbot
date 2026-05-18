@@ -21,6 +21,7 @@ class ChatRequest(BaseModel):
 class Citation(BaseModel):
     pdf_name: str
     page_number: int
+    pdf_page_number: int | None = None
     text_preview: str
     chunk_text: str
 

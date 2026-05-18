@@ -20,6 +20,7 @@ export interface StoredChatMessage {
 export interface Citation {
   pdf_name: string;
   page_number: number;
+  pdf_page_number?: number;
   text_preview: string;
   chunk_text: string;
 }
